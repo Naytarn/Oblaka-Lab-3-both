@@ -1,0 +1,59 @@
+name: super bad CI
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - ".github/workflows/super-bad-ci.yml"
+      - "Prev Lab artifacts/**"
+      - "Oblaka-Lab-3/**"
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@main 
+      
+      - name: image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}-bad:latest" >> "$GITHUB_ENV"
+        
+      - name: login
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+        
+      - name: build image
+        run: docker build -f "Prev Lab artifacts/Dockerfile.bad" -t "$IMAGE" "./Prev Lab artifacts"
+        
+      - name: push
+        run: sudo docker push "$IMAGE"
+
+  deploy:
+    name: deploy
+    needs: build
+    runs-on: [self-hosted, linux, x64, todo-deploy]
+    permissions:
+      contents: write
+      packages: read
+    steps:
+      - uses: actions/checkout@main
+      
+      - name: image name
+        run: |
+          echo "APP_IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}-bad:latest" >> "$GITHUB_ENV"
+          
+      - name: login
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          
+      - name: deploy
+        run: |
+          docker compose -p todo-lab3-bad -f "Oblaka-Lab-3/super-bad-deploy.yaml" pull
+          docker compose -p todo-lab3-bad -f "Oblaka-Lab-3/super-bad-deploy.yaml" up -d
+          docker compose -p todo-lab3-bad -f "Oblaka-Lab-3/super-bad-deploy.yaml" ps

@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:latest
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: vatka_db
+      POSTGRES_PASSWORD: sladkayavatka
+    ports:
+      - "5432:5432"
+
+  backend:
+    image: ${APP_IMAGE}
+    environment:
+      DATABASE_URL: postgresql://postgres:sladkayavatka@postgres:5432/vatka_db
+    ports:
+      - "127.0.0.1:6767:5000"
+    depends_on:
+      - postgres
+    platform: linux/amd64
