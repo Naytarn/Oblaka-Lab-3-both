@@ -36,7 +36,7 @@ jobs:
   deploy:
     name: deploy
     needs: build
-    runs-on: [self-hosted, linux, x64, todo-deploy]
+    runs-on: [self-hosted, Windows, x64, todo-deploy]
     permissions:
       contents: write
       packages: read
