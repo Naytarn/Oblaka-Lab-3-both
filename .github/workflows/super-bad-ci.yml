@@ -31,7 +31,7 @@ jobs:
         run: docker build -f "Prev Lab artifacts/Dockerfile.bad" -t "$IMAGE" "./Prev Lab artifacts"
         
       - name: push
-        run: sudo docker push "$IMAGE"
+        run: docker push "$IMAGE"
 
   deploy:
     name: deploy
