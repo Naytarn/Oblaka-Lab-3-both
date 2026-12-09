@@ -46,7 +46,7 @@ jobs:
       - uses: actions/checkout@main
       
       - name: login
-        shell: pwsh
+        shell: powershell
         run: |
           $token = "${{ secrets.GITHUB_TOKEN }}"
           docker login ghcr.io -u ${{ github.actor }} -p $token
