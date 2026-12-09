@@ -45,16 +45,11 @@ jobs:
     steps:
       - uses: actions/checkout@main
       
-      - name: image name
-        run: |
-          echo "APP_IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}-bad:latest" >> "$GITHUB_ENV"
-          
       - name: login
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $token = "${{ secrets.GITHUB_TOKEN }}"
+          docker login ghcr.io -u ${{ github.actor }} -p $token
           
       - name: deploy
         env:
