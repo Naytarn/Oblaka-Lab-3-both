@@ -49,11 +49,13 @@ jobs:
         shell: powershell
         run: |
           $token = "${{ secrets.GITHUB_TOKEN }}"
+          $env:DOCKER_API_VERSION="1.41"
           docker login ghcr.io -u ${{ github.actor }} -p $token
           
       - name: deploy
         env:
           APP_IMAGE: ghcr.io/${{ github.repository }}-bad:latest
+          DOCKER_API_VERSION: "1.41"
         run: |
           docker compose -p todo-lab3-bad -f "Oblaka-Lab-3/super-bad-deploy.yaml" pull
           docker compose -p todo-lab3-bad -f "Oblaka-Lab-3/super-bad-deploy.yaml" up -d
