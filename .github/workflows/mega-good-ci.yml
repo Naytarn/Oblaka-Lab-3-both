@@ -122,5 +122,5 @@ jobs:
         shell: powershell
         run: |
           Start-Sleep -Seconds 5
-          curl.exe -f http://127.0.0.1:6767/health
+          curl.exe -f http://127.0.0.1:6767/api/items
           if ($LASTEXITCODE -ne 0) { exit 1 }
