@@ -4,7 +4,7 @@ on:
   push:
     branches: [ main ]
     paths:
-      - ".github/workflows/super-good-ci.yml"
+      - ".github/workflows/mega-good-ci.yml"
       - "Prev Lab artifacts/**"
       - "Oblaka-Lab-3/**"
 
@@ -34,8 +34,6 @@ jobs:
         run: flake8 "Prev Lab artifacts" --count --select=E9,F63,F7,F82 --show-source --statistics
 
       - name: tests
-        env:
-          PYTHONPATH: "Prev Lab artifacts/backend"
         run: pytest "Prev Lab artifacts/tests/test_vatka.py" -v
 
   build:
