@@ -83,6 +83,14 @@ jobs:
       - name: build image
         run: docker build -f "Prev Lab artifacts/Dockerfile.good" -t "$IMAGE:$TAG" "./Prev Lab artifacts"
 
+      - name: setup trivy
+        uses: aquasecurity/setup-trivy@v0.3.1
+        with:
+          version: v0.76.0
+          cache: true
+
+      - name: trivy scan
+        run: trivy image --exit-code 1 --severity CRITICAL --ignore-unfixed "$IMAGE:$TAG"
       - name: trivy scan
         uses: aquasecurity/trivy-action@0.28.0
         with:
