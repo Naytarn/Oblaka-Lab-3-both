@@ -24,7 +24,7 @@ jobs:
         image: postgres:16-alpine
         env:
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
           POSTGRES_DB: vatka_db
         ports:
           - 5432:5432
@@ -50,6 +50,7 @@ jobs:
       - name: tests
         env:
           PYTHONPATH: "Prev Lab artifacts/backend"
+          DATABASE_URL: postgresql://postgres:${{ secrets.POSTGRES_PASSWORD }}@localhost:5432/vatka_db
         run: pytest "Prev Lab artifacts/tests/test_vatka.py" -v
 
   build:
