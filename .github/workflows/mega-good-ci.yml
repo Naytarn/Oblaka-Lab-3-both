@@ -53,7 +53,7 @@ jobs:
             name TEXT,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
           );"
-          
+
       - name: lint
         run: flake8 "Prev Lab artifacts" --count --select=E9,F63,F7,F82 --show-source --statistics
 
@@ -84,7 +84,7 @@ jobs:
         run: docker build -f "Prev Lab artifacts/Dockerfile.good" -t "$IMAGE:$TAG" "./Prev Lab artifacts"
 
       - name: trivy scan
-        uses: aquasecurity/trivy-action@0.24.0
+        uses: aquasecurity/trivy-action@0.28.0
         with:
           image-ref: ${{ env.IMAGE }}:${{ env.TAG }}
           format: "table"
