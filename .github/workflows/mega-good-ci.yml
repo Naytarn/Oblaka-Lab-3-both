@@ -63,7 +63,7 @@ jobs:
           DATABASE_URL: postgresql://postgres:${{ secrets.POSTGRES_PASSWORD }}@localhost:5432/vatka_db
         run: pytest "Prev Lab artifacts/tests/test_vatka.py" -v
 
-    build:
+  build:
     name: build trivy push
     needs: lint-test
     runs-on: ubuntu-latest
