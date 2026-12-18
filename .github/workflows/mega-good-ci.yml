@@ -1,0 +1,100 @@
+name: super good CI
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - ".github/workflows/super-good-ci.yml"
+      - "Prev Lab artifacts/**"
+      - "Oblaka-Lab-3/**"
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}-good
+
+jobs:
+  lint-test:
+    name: lint and test_vatka
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: install requirements
+        run: |
+          python3 -m pip install --upgrade pip
+          pip3 install flake8 pytest
+          if [ -f "Prev Lab artifacts/backend/requirements.txt" ]; then
+            pip3 install -r "Prev Lab artifacts/backend/requirements.txt"
+          fi
+
+      - name: lint
+        run: flake8 "Prev Lab artifacts" --count --select=E9,F63,F7,F82 --show-source --statistics
+
+      - name: tests
+        run: pytest "Prev Lab artifacts/tests/test_vatka.py" -v
+
+  build:
+    name: build trivy push
+    needs: lint-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: image name
+        run: echo "TAG=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      - name: login
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: build image
+        run: docker build -f "Prev Lab artifacts/Dockerfile.good" -t "$IMAGE:$TAG" "./Prev Lab artifacts"
+
+      - name: trivy scan
+        uses: aquasecurity/trivy-action@0.24.0
+        with:
+          image-ref: ${{ env.IMAGE }}:${{ env.TAG }}
+          format: "table"
+          exit-code: "1"
+          ignore-unfixed: true
+          vuln-type: "os,library"
+          severity: "CRITICAL"
+
+      - name: push
+        run: docker push "$IMAGE:$TAG"
+
+  deploy:
+    name: deploy
+    needs: build
+    runs-on: [self-hosted, Windows, x64, todo-deploy]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: login
+        shell: powershell
+        run: |
+          docker login ghcr.io -u ${{ github.actor }} -p "${{ secrets.GITHUB_TOKEN }}"
+
+      - name: deploy
+        shell: powershell
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+        run: |
+          $sha = "${{ github.sha }}".Substring(0,7)
+          $env:APP_IMAGE = "${{ env.IMAGE }}:$sha"
+          docker compose -p todo-lab3-good -f "Oblaka-Lab-3/super-good-deploy.yaml" pull
+          docker compose -p todo-lab3-good -f "Oblaka-Lab-3/super-good-deploy.yaml" up -d
+          docker compose -p todo-lab3-good -f "Oblaka-Lab-3/super-good-deploy.yaml" ps
+
+      - name: curl
+        shell: powershell
+        run: |
+          Start-Sleep -Seconds 5
+          curl.exe -f http://127.0.0.1:6767/health
+          if ($LASTEXITCODE -ne 0) { exit 1 }
