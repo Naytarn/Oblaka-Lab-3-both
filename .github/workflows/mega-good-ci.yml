@@ -116,9 +116,9 @@ jobs:
         run: |
           $sha = "${{ github.sha }}".Substring(0,7)
           $env:APP_IMAGE = "${{ env.IMAGE }}:$sha"
-          docker compose -p todo-lab3-good -f "Oblaka-Lab-3/super-good-deploy.yaml" pull
-          docker compose -p todo-lab3-good -f "Oblaka-Lab-3/super-good-deploy.yaml" up -d
-          docker compose -p todo-lab3-good -f "Oblaka-Lab-3/super-good-deploy.yaml" ps
+          docker compose -p todo-lab3-good -f "Oblaka-Lab-3/mega-good-deploy.yaml" pull
+          docker compose -p todo-lab3-good -f "Oblaka-Lab-3/mega-good-deploy.yaml" up -d
+          docker compose -p todo-lab3-good -f "Oblaka-Lab-3/mega-good-deploy.yaml" ps
 
       - name: curl
         shell: powershell
