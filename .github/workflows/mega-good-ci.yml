@@ -12,9 +12,6 @@ permissions:
   contents: read
   packages: write
 
-env:
-  IMAGE: ghcr.io/${{ github.repository }}-good
-
 jobs:
   lint-test:
     name: lint and test_vatka
@@ -116,7 +113,7 @@ jobs:
         run: |
           $sha = "${{ github.sha }}".Substring(0,7)
           $repo = "${{ github.repository }}".ToLower()
-          $env:APP_IMAGE = "${{ env.IMAGE }}:$sha"
+          $env:APP_IMAGE = "ghcr.io/$repo-good:$sha"
           docker compose -p todo-lab3-good -f "Oblaka-Lab-3/mega-good-deploy.yaml" pull
           docker compose -p todo-lab3-good -f "Oblaka-Lab-3/mega-good-deploy.yaml" up -d
           docker compose -p todo-lab3-good -f "Oblaka-Lab-3/mega-good-deploy.yaml" ps
