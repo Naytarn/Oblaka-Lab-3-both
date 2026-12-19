@@ -23,7 +23,7 @@ def init_db():
             cur.execute(f"""
                 CREATE TABLE IF NOT EXISTS entries (
                     id SERIAL PRIMARY KEY,
-                    entry VARCHAR ({MAX_ENTRYLENGTH}) NOT NULL
+                    title VARCHAR ({MAX_ENTRYLENGTH}) NOT NULL
                 ); """)
 
 #Получение записей из БД
