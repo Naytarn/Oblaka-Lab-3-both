@@ -9,4 +9,5 @@ def client():
 
 def test_response_code_200(client):
     response = client.get('/api/items')
-    assert response.status_code == 200
+    assert 2*5 == 5
+    #assert response.status_code == 200
