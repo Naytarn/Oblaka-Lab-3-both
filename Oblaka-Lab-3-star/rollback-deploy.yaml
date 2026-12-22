@@ -5,7 +5,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_DB: ${POSTGRES_DB:-vatka_db}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?err}
-    volumes:
+    volumes: 
       - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d vatka_db"]
