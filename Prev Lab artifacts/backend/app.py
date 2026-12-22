@@ -33,8 +33,11 @@ def get_items():
         with connect.cursor() as cur:
             cur.execute("SELECT * FROM entries ORDER BY id;")
             rows = cur.fetchall()
-    return jsonify({"error": "БИТУМ"}), 502
-
+    return jsonify([
+        {"id": row[0], "title": row[1]}
+        for row in rows
+    ])
+    
 
 #Добавление записи в БД
 @app.post("/api/items")
