@@ -1,0 +1,115 @@
+name: rollback CI
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - ".github/workflows/rollback-ci.yml"
+      - "Prev Lab artifacts/**"
+      - "Oblaka-Lab-3-star/**"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "tag to roll back to"
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    name: build push
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: image name
+        run: |
+          echo "TAG=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}-good" >> "$GITHUB_ENV"
+
+      - name: login
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: build image
+        run: docker build -f "Prev Lab artifacts/Dockerfile.good" -t "$IMAGE:$TAG" "./Prev Lab artifacts"
+
+      - name: push
+        run: docker push "$IMAGE:$TAG"
+
+  deploy:
+    name: deploy
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: [self-hosted, Windows, x64, todo-deploy]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: login
+        shell: powershell
+        run: |
+          docker login ghcr.io -u ${{ github.actor }} -p "${{ secrets.GITHUB_TOKEN }}"
+
+      - name: deploy
+        shell: powershell
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+        run: |
+          $sha = "${{ github.sha }}".Substring(0,7)
+          $repo = "${{ github.repository }}".ToLower()
+          $env:APP_IMAGE = "ghcr.io/$repo-good:$sha"
+          docker compose -p todo-lab3-star -f "Oblaka-Lab-3-star/rollback-deploy.yaml" pull
+          docker compose -p todo-lab3-star -f "Oblaka-Lab-3-star/rollback-deploy.yaml" up -d
+          docker compose -p todo-lab3-star -f "Oblaka-Lab-3-star/rollback-deploy.yaml" ps
+
+      - name: curl
+        shell: powershell
+        run: |
+          Start-Sleep -Seconds 5
+          curl.exe -f http://127.0.0.1:6768/api/items
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: add last-good tag
+        shell: powershell
+        run: |
+          $repo = "${{ github.repository }}".ToLower()
+          $sha = "${{ github.sha }}".Substring(0,7)
+          docker pull "ghcr.io/$repo-good:$sha"
+          docker tag "ghcr.io/$repo-good:$sha" "ghcr.io/$repo-good:last-good"
+          docker push "ghcr.io/$repo-good:last-good"
+
+  rollback:
+    name: rollback
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, Windows, x64, todo-deploy]
+    steps:
+      - uses: actions/checkout@v4
+      - name: login
+        shell: powershell
+        run: |
+          docker login ghcr.io -u ${{ github.actor }} -p "${{ secrets.GITHUB_TOKEN }}"
+
+      - name: rollback
+        shell: powershell
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+        run: |
+          $sha = "${{ github.event.inputs.tag }}"
+          $repo = "${{ github.repository }}".ToLower()
+          $env:APP_IMAGE = "ghcr.io/$repo-good:$sha"
+          docker compose -p todo-lab3-star -f "Oblaka-Lab-3-star/rollback-deploy.yaml" pull
+          docker compose -p todo-lab3-star -f "Oblaka-Lab-3-star/rollback-deploy.yaml" up -d
+          docker compose -p todo-lab3-star -f "Oblaka-Lab-3-star/rollback-deploy.yaml" ps
+
+      - name: curl
+        shell: powershell
+        run: |
+          Start-Sleep -Seconds 5
+          curl.exe -f http://127.0.0.1:6768/api/items
+          if ($LASTEXITCODE -ne 0) { exit 1 }
